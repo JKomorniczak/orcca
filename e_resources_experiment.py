@@ -7,7 +7,7 @@ Methods: methods/compare.py; CluStream on the first seed only.
 Cost measured with methods/cost.py in blocks of online samples, after one unmeasured
 warm-up run per method. A rerun skips cells already in the results file.
 
-Saved: results/e_resources_tabular.npz, with FORCE_OVERLAP e_resources_tabular_overlap.npz
+Saved: results/e_resources_tabular.npz
 """
 
 import os
@@ -24,7 +24,7 @@ import torch
 
 from methods import cost as C
 from methods import streams as S
-from methods.compare import build_methods, results_path
+from methods.compare import build_methods
 
 warnings.filterwarnings("ignore", message="Mean of empty slice")
 
@@ -32,8 +32,7 @@ N_NOVEL_VALUES = (0, 3, 5)
 N_DRIFT_VALUES = (0, 2, 4)
 RANDOM_STATES = (100, 101, 102, 103, 104)
 BLOCK = 2500
-FORCE_OVERLAP = False # False | True
-OUT_PATH = results_path("e_resources", "tabular", FORCE_OVERLAP)
+OUT_PATH = "results/e_resources_tabular.npz"
 
 torch.set_num_threads(1)
 n_samples = S.N_CHUNKS * 1000
@@ -44,8 +43,8 @@ block_end = np.minimum(np.arange(offline + BLOCK, n_samples + BLOCK, BLOCK), n_s
 block_sizes = np.diff(np.concatenate([[offline], block_end]))
 grid = (len(names), len(N_NOVEL_VALUES), len(N_DRIFT_VALUES), len(RANDOM_STATES))
 
-data = np.load(OUT_PATH) if os.path.exists(OUT_PATH) else None
-if data is not None and "force_overlap" in data.files: # not saved in the old results
+if os.path.exists(OUT_PATH):
+    data = np.load(OUT_PATH)
     assert [re.sub("^ORCA", "ORCCA", str(n)) for n in data["names"]] == names and data["block_times"].shape[:4] == grid
     curves = {k: np.array(data[k], dtype=float) for k in ("block_times", "block_bytes")}
 else:
@@ -61,8 +60,7 @@ for i_n, n_novel in enumerate(N_NOVEL_VALUES):
                      and not np.isfinite(curves["block_times"][i_m, i_n, i_d, i_r]).all()]
             if not cells:
                 continue
-            X, y, _, _ = S.make_stream("tabular", n_drifts, rs, class_sep=2.0, n_known=3, n_novel=n_novel, chunk_size=1000,
-                                       force_overlap=FORCE_OVERLAP)
+            X, y, _, _ = S.make_stream("tabular", n_drifts, rs, class_sep=2.0, n_known=3, n_novel=n_novel, chunk_size=1000)
 
             if not warmed_up:
                 n_warm = offline + 10000
@@ -84,5 +82,4 @@ for i_n, n_novel in enumerate(N_NOVEL_VALUES):
             np.savez_compressed(OUT_PATH, **curves, block_sizes=block_sizes, names=np.array(names),
                                 n_novel_values=np.asarray(N_NOVEL_VALUES),
                                 n_drift_values=np.asarray(N_DRIFT_VALUES),
-                                random_states=np.asarray(RANDOM_STATES),
-                                force_overlap=FORCE_OVERLAP)
+                                random_states=np.asarray(RANDOM_STATES))
