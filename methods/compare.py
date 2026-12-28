@@ -18,6 +18,10 @@ N_DRIFT_VALUES = (0, 1, 3, 5, 7)
 RANDOM_STATES = tuple(range(10))
 
 
+def results_path(experiment, dataset, force_overlap):
+    return f"results/{experiment}_{dataset}{'_overlap' if force_overlap else ''}.npz"
+
+
 def stream_setup(dataset):
     """(class_sep, {seed: class_order}) for a dataset."""
     if dataset == "tabular":
