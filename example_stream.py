@@ -3,17 +3,20 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-from methods.OWDSG import OWDSG
+from OWDSG import OWDSG
+
 from methods import streams as S
 
 plt.rcParams['font.family'] = 'monospace'
 col = plt.cm.coolwarm([0., 1., 0.58])
 SHOWN_CHUNKS = (10, 30, 50, 70, 90)
+FORCE_OVERLAP = False
 
 stream = OWDSG(n_drifts=2, n_novel=4, n_features=2, n_informative=2, n_classes=2,
                weights=S.weights_for(2), n_chunks=100, chunk_size=400, n_clusters_per_class=1,
-               class_sep=2.0, percentage_novel=0.3, random_state=626,
-               even_gt=True, hide_label=True, smooth_drift=True, drift_magnitude=1)
+               class_sep=2.0, percentage_novel=0.3, random_state=266,
+               even_gt=True, hide_label=True, smooth_drift=True, drift_magnitude=1,
+               force_overlap=FORCE_OVERLAP)
 drifts = [int(d) for d in stream.get_drift_gt()]
 novelties = [int(n) for n in stream.get_novel_gt()]
 chunks = [tuple(np.asarray(a) for a in stream.get_chunk(i)) for i in range(100)]
@@ -62,5 +65,7 @@ ax.grid(ls=':')
 ax.spines[['top', 'right']].set_visible(False)
 
 plt.tight_layout()
-plt.savefig('figs/stream_vis.png')
-plt.savefig('figs/stream_vis.pdf')
+
+overlap = '_overlap' if FORCE_OVERLAP else ''
+plt.savefig('figs/stream_vis%s.png' % overlap)
+plt.savefig('figs/stream_vis%s.pdf' % overlap)

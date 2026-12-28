@@ -4,8 +4,8 @@ from functools import lru_cache
 
 import numpy as np
 import torch
+from OWDSG import OWDSG
 
-from methods.OWDSG import OWDSG
 from methods.architectures import EncDec_mlp
 
 N_CHUNKS = 100
@@ -41,11 +41,12 @@ def make_architecture(dataset):
 
 
 def make_stream(dataset, n_drifts, random_state, n_known, n_novel, class_sep=None,
-                class_order=None, chunk_size=CHUNK_SIZE):
+                class_order=None, chunk_size=CHUNK_SIZE, force_overlap=False):
     """-> (X, y, drift chunks, novelty chunks); y: 0..n_known-1 known, then novel."""
     common = dict(n_drifts=n_drifts, n_novel=n_novel, n_chunks=N_CHUNKS, n_classes=n_known,
                   weights=weights_for(n_known), chunk_size=chunk_size, percentage_novel=0.3,
-                  random_state=random_state, smooth_drift=True, drift_magnitude=1.0)
+                  random_state=random_state, smooth_drift=True, drift_magnitude=1.0,
+                  force_overlap=force_overlap)
     if dataset == "tabular":
         stream = OWDSG(n_features=100, n_informative=50, class_sep=class_sep, **common)
     else:
