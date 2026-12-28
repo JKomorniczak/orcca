@@ -2,7 +2,9 @@ import re
 import numpy as np
 from tabulate import tabulate
 
-datasets = ['results/e_ablation_tabular.npz']
+FORCE_OVERLAP = False # False | True
+overlap = '_overlap' if FORCE_OVERLAP else ''
+datasets = ['tabular']
 
 # ['known_balanced_accuracy', 'known_vs_novel_balanced_accuracy', 'novel_ari',
 #  'names', 'splits', 'n_drift_values']
@@ -12,7 +14,7 @@ metrics = ['known_balanced_accuracy',
            'novel_ari']
 
 for ds in datasets:
-    data = np.load(ds)
+    data = np.load('results/e_ablation_%s%s.npz' % (ds, overlap))
     variants_names = np.array([re.sub('^ORCA', 'ORCCA', str(n)) for n in data['names']])   # results saved under the old name
     # ['ORCCA' 'no_adaptation' 'adaptation_no_weighting' 'no_split' 'strategy_contrastive' 'strategy_kde']
     print(data['known_balanced_accuracy'].shape) #(6, 3, 5, 10) = variants x splits x drifts x reps
@@ -41,6 +43,6 @@ for ds in datasets:
 
         tab = tabulate(rows, headers=['stream'] + list(variants_names), tablefmt='latex', disable_numparse=True)
         print(tab)
-        with open('tables/ablation_%s_metric_%i.tex' % (ds.split('_')[-1].split('.')[0], metric_id), 'w') as file:
+        with open('tables/ablation_%s%s_metric_%i.tex' % (ds, overlap, metric_id), 'w') as file:
             file.write(tab)
 

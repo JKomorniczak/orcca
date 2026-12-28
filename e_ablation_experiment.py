@@ -20,7 +20,7 @@ from methods.evaluation import METRIC_KEYS
 warnings.filterwarnings("ignore", message="Mean of empty slice")
 
 DATASET = "tabular" # "tabular" | "cifar"
-FORCE_OVERLAP = False # False | True
+FORCE_OVERLAP = True # False | True
 OUT_PATH = results_path("e_ablation", DATASET, FORCE_OVERLAP)
 
 # (name, ORCCA_ablation overrides, name in e_compare_syn to copy from)
