@@ -9,7 +9,7 @@ Data stream processing has become a landmark in modern machine learning applicat
 |---|---|
 | `methods/ORCCA.py` | ORCCA method |
 | `methods/ORCCA_ablation.py` | ORCCA with switchable mechanisms, used only in ablation experiments |
-| `methods/OWDSG.py`, `methods/streams.py` | stream generator |
+| `methods/streams.py` | synthetic streams, generated with [OWDSG](https://pypi.org/project/owdsg/) |
 | `methods/evaluation.py` | three evaluation criteria |
 | `methods/compare.py` | stream grid, method settings |
 | `methods/cost.py` | time and state-size measurement |
