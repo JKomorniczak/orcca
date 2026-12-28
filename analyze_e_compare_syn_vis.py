@@ -4,16 +4,19 @@ import matplotlib.pyplot as plt
 
 plt.rcParams['font.family'] = 'monospace'
 
-datasets = ['results/e_compare_syn_tabular.npz', 
-            'results/e_compare_syn_cifar.npz']
+# (results file suffix, column title)
+datasets = [('tabular', 'tabular'),
+            ('tabular_overlap', 'tabular (forced overlap)'),
+            ('cifar', 'cifar'),
+            ('cifar_overlap', 'cifar (forced overlap)')]
 # ['known_balanced_accuracy', 'known_vs_novel_balanced_accuracy', 'novel_ari',
 #  'names', 'splits', 'n_drift_values', 'random_states', 'class_sep', 'class_orders']
 
-fig, ax = plt.subplots(2,2,figsize=(8,8), sharex=1, sharey=1)
+fig, ax = plt.subplots(2,4,figsize=(15,8), sharex=1, sharey=1)
 
 methods_mask = np.array([1,0,1,1,1,1,1,1,1]).astype(bool)
-for ds_id, ds in enumerate(datasets):
-    data = np.load(ds)
+for ds_id, (ds, title) in enumerate(datasets):
+    data = np.load('results/e_compare_syn_%s.npz' % ds)
     print(data.files)
     methods_names = np.array([re.sub('^ORCA', 'ORCCA', str(n)) for n in data['names'][methods_mask]])   # results saved under the old name
     print(methods_names)
@@ -55,7 +58,7 @@ for ds_id, ds in enumerate(datasets):
                 # c2 x c3
                 ax[1, ds_id].scatter(mean_c2[m_id, n_splist_id, n_drift_id], mean_c3[m_id, n_splist_id, n_drift_id], color=cols[m_id], s=25,  marker=markers[m_id])
 
-    ax[0, ds_id].set_title(ds.split('_')[-1].split('.')[0])
+    ax[0, ds_id].set_title(title)
 
     ax[0, ds_id].set_xlabel('Criterion 1 (KC BAC)')
     ax[1, ds_id].set_xlabel('Criterion 2 (KC/UC BAC)')

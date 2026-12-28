@@ -8,10 +8,13 @@ Q_NEMENYI = {2: 1.960, 3: 2.343, 4: 2.569, 5: 2.728, 6: 2.850, 7: 2.949,
 
 
 plt.rcParams['font.family'] = 'monospace'
-datasets = ['results/e_compare_syn_tabular.npz',
-            'results/e_compare_syn_cifar.npz']
+# (results file suffix, column title)
+datasets = [('tabular', 'tabular'),
+            ('tabular_overlap', 'tabular (forced overlap)'),
+            ('cifar', 'cifar'),
+            ('cifar_overlap', 'cifar (forced overlap)')]
 
-fig, ax = plt.subplots(2,2,figsize=(8,8), sharex=1, sharey=1)
+fig, ax = plt.subplots(2,4,figsize=(15,8), sharex=1, sharey=1)
 
 methods_mask = np.array([1,0,1,1,1,1,1,1,1]).astype(bool)
 
@@ -40,8 +43,8 @@ def mean_ranks(values):
     cd = Q_NEMENYI[k] * np.sqrt(k * (k + 1) / (6.0 * n)) if k >= 2 else np.nan
     return mean_rank, cd
 
-for ds_id, ds in enumerate(datasets):
-    data = np.load(ds)
+for ds_id, (ds, title) in enumerate(datasets):
+    data = np.load('results/e_compare_syn_%s.npz' % ds)
     methods_names = np.array([re.sub('^ORCA', 'ORCCA', str(n)) for n in data['names'][methods_mask]])   # results saved under the old name
     print(methods_names)
 
@@ -69,7 +72,7 @@ for ds_id, ds in enumerate(datasets):
             ax[row, ds_id].plot([x - cdx, x + cdx], [y, y], ls='--', lw=1, color=cols[m_id], alpha=0.6)
             ax[row, ds_id].plot([x, x], [y - cdy, y + cdy], ls='--', lw=1, color=cols[m_id], alpha=0.6)
 
-    ax[0, ds_id].set_title('%s data streams' % ds.split('_')[-1].split('.')[0])
+    ax[0, ds_id].set_title(title)
 
     ax[0, ds_id].set_xlabel('Mean rank Criterion 1')
     ax[1, ds_id].set_xlabel('Mean rank Criterion 2')
