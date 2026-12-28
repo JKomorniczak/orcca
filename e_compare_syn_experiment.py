@@ -31,8 +31,8 @@ warnings.filterwarnings("ignore", message="Mean of empty slice")
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 warnings.filterwarnings("ignore", category=ConstantInputWarning)
 
-DATASET = "tabular" # "tabular" | "cifar"
-FORCE_OVERLAP = False # False | True
+DATASET = "cifar" # "tabular" | "cifar"
+FORCE_OVERLAP = True # False | True
 OUT_PATH = results_path("e_compare_syn", DATASET, FORCE_OVERLAP)
 
 class_sep, class_orders = stream_setup(DATASET)

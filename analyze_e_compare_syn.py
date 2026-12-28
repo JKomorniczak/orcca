@@ -6,14 +6,15 @@ from scipy.stats import rankdata
 Q_NEMENYI = {2: 1.960, 3: 2.343, 4: 2.569, 5: 2.728, 6: 2.850, 7: 2.949,
              8: 3.031, 9: 3.102, 10: 3.164}
 
-datasets = ['results/e_compare_syn_tabular.npz', 
-            'results/e_compare_syn_cifar.npz']
+FORCE_OVERLAP = False # False | True
+overlap = '_overlap' if FORCE_OVERLAP else ''
+datasets = ['tabular', 'cifar']
 # ['known_balanced_accuracy', 'known_vs_novel_balanced_accuracy', 'novel_ari',
 #  'names', 'splits', 'n_drift_values', 'random_states', 'class_sep', 'class_orders']
 
 methods_mask = np.array([1,0,1,1,1,1,1,1,1]).astype(bool)
 for ds_id, ds in enumerate(datasets):
-    data = np.load(ds)
+    data = np.load('results/e_compare_syn_%s%s.npz' % (ds, overlap))
     print(data.files)
     methods_names = np.array([re.sub('^ORCA', 'ORCCA', str(n)) for n in data['names'][methods_mask]])   # results saved under the old name
     print(methods_names)
@@ -63,7 +64,7 @@ for ds_id, ds in enumerate(datasets):
         rows.append(['mean rank (CD=%.2f)' % cd] + ['---' if np.isnan(x) else np.round(x, 2) for x in mean_rank])
 
         tab = tabulate(rows, headers=['stream'] + list(methods_names), tablefmt='latex')
-        with open('tables/data_%s_metric_%i.tex' % (ds.split('_')[-1].split('.')[0], metric_id), 'w') as file:
+        with open('tables/data_%s%s_metric_%i.tex' % (ds, overlap, metric_id), 'w') as file:
             file.write(tab)
     
     
