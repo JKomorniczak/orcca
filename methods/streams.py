@@ -26,9 +26,9 @@ def weights_for(n_known):
 
 @lru_cache(maxsize=None)
 def _pool(dataset):
-    if dataset == "cifar":
+    if dataset in ("cifar", "fashion_mnist"):
         from methods.embeddings import load_embeddings
-        return load_embeddings()
+        return load_embeddings(dataset)
     from methods.real_data import load_real
     return load_real(dataset)
 

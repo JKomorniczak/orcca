@@ -1,4 +1,4 @@
-"""CIFAR-10 embeddings: ImageNet ResNet-18 without the head (512-d), inputs upscaled to 224, L2-normalized, cached in CACHE. """
+"""CIFAR-10 and Fashion-MNIST embeddings: ImageNet ResNet-18 without the head (512-d), inputs upscaled to 224, L2-normalized, cached in CACHE. """
 
 import pathlib
 
@@ -7,7 +7,8 @@ import torch
 import torchvision
 from torchvision.models import ResNet18_Weights, resnet18
 
-CACHE = pathlib.Path("files/embeddings/cifar_resnet18_l2.npz")
+CACHE = {"cifar": pathlib.Path("files/embeddings/cifar_resnet18_l2.npz"),
+         "fashion_mnist": pathlib.Path("files/embeddings/fashion_mnist_resnet18_l2.npz")}
 
 
 def extract(X, batch_size=256):
@@ -28,18 +29,28 @@ def extract(X, batch_size=256):
     return np.concatenate(out)
 
 
-def load_embeddings():
-    """CIFAR-10 embedding pool (X, y), L2-normalized, from cache if available."""
-    if CACHE.exists():
-        with np.load(CACHE) as f:
+def load_images(dataset):
+    """Training images (N, 3, H, W) in [0, 1] and labels."""
+    if dataset == "cifar":
+        data = torchvision.datasets.CIFAR10("./files/", train=True, download=True)
+        X = (data.data.astype(np.float32) / 255.0).transpose(0, 3, 1, 2)
+    else:
+        data = torchvision.datasets.FashionMNIST("./files/", train=True, download=True)
+        X = np.repeat(data.data.numpy()[:, None].astype(np.float32) / 255.0, 3, axis=1) # grayscale -> 3 channels
+    return X, np.asarray(data.targets, dtype=int)
+
+
+def load_embeddings(dataset):
+    """Embedding pool (X, y) of "cifar" | "fashion_mnist", L2-normalized, from cache if available."""
+    cache = CACHE[dataset]
+    if cache.exists():
+        with np.load(cache) as f:
             return f["X"], f["y"]
 
-    data = torchvision.datasets.CIFAR10("./files/", train=True, download=True)
-    X = (data.data.astype(np.float32) / 255.0).transpose(0, 3, 1, 2)
-    y = np.asarray(data.targets, dtype=int)
+    X, y = load_images(dataset)
     feats = extract(X)
     feats = (feats / np.linalg.norm(feats, axis=1, keepdims=True)).astype(np.float32)
 
-    CACHE.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(CACHE, X=feats, y=y)
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(cache, X=feats, y=y)
     return feats, y
