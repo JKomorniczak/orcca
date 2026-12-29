@@ -2,3 +2,4 @@
 .vscode/
 methods/__pycache__/
 cifar_resnet18_l2.npz
+files/
