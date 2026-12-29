@@ -4,6 +4,7 @@ from tabulate import tabulate
 
 FORCE_OVERLAP = False # False | True
 overlap = '_overlap' if FORCE_OVERLAP else ''
+drift = 'FO' if FORCE_OVERLAP else 'VD' # forced overlap | virtual drift
 datasets = ['tabular']
 
 # ['known_balanced_accuracy', 'known_vs_novel_balanced_accuracy', 'novel_ari',
@@ -27,7 +28,7 @@ for ds in datasets:
         for n_splist_id in range(len(data['splits'])):
             n_known, n_novel = data['splits'][n_splist_id]
             for n_drift_id, n_drifts in enumerate(data['n_drift_values']):
-                row = ["K%i | N%i | D%i" % (n_known, n_novel, n_drifts)]
+                row = ["K%i | N%i | D%i%s" % (n_known, n_novel, n_drifts, ' | ' + drift if n_drifts else '')]
                 vals = mean[:, n_splist_id, n_drift_id]
                 # variant - ORCCA: 
                 # positive = the variant is better, 
