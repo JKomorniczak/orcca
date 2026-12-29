@@ -1,6 +1,7 @@
 """e_compare_syn - ORCCA vs reference methods on synthetic streams with drift and novelties.
 
-DATASET: "tabular" (make_classification, class_sep=2.5) | "cifar" (CIFAR-10 embeddings, class order permuted per seed). 
+DATASET: "tabular" (make_classification, class_sep=2.5) | "cifar" | "fashion_mnist"
+(CIFAR-10 / Fashion-MNIST embeddings, class order permuted per seed).
 
 FORCE_OVERLAP: False (classes drift in random directions) | True (pairs of known classes exchange locations).
 
@@ -31,7 +32,7 @@ warnings.filterwarnings("ignore", message="Mean of empty slice")
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 warnings.filterwarnings("ignore", category=ConstantInputWarning)
 
-DATASET = "cifar" # "tabular" | "cifar"
+DATASET = "fashion_mnist" # "tabular" | "cifar" | "fashion_mnist"
 FORCE_OVERLAP = True # False | True
 OUT_PATH = results_path("e_compare_syn", DATASET, FORCE_OVERLAP)
 

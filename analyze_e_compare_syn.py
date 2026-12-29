@@ -1,3 +1,4 @@
+import os
 import re
 import numpy as np
 from tabulate import tabulate
@@ -8,13 +9,17 @@ Q_NEMENYI = {2: 1.960, 3: 2.343, 4: 2.569, 5: 2.728, 6: 2.850, 7: 2.949,
 
 FORCE_OVERLAP = False # False | True
 overlap = '_overlap' if FORCE_OVERLAP else ''
-datasets = ['tabular', 'cifar']
+datasets = ['tabular', 'cifar', 'fashion_mnist']
 # ['known_balanced_accuracy', 'known_vs_novel_balanced_accuracy', 'novel_ari',
 #  'names', 'splits', 'n_drift_values', 'random_states', 'class_sep', 'class_orders']
 
 methods_mask = np.array([1,0,1,1,1,1,1,1,1]).astype(bool)
 for ds_id, ds in enumerate(datasets):
-    data = np.load('results/e_compare_syn_%s%s.npz' % (ds, overlap))
+    path = 'results/e_compare_syn_%s%s.npz' % (ds, overlap)
+    if not os.path.exists(path):
+        print('no results, skipped:', path)
+        continue
+    data = np.load(path)
     print(data.files)
     methods_names = np.array([re.sub('^ORCA', 'ORCCA', str(n)) for n in data['names'][methods_mask]])   # results saved under the old name
     print(methods_names)

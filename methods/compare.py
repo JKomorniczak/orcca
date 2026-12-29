@@ -26,7 +26,7 @@ def stream_setup(dataset):
     """(class_sep, {seed: class_order}) for a dataset."""
     if dataset == "tabular":
         return 2.5, {}
-    # CIFAR: seed-dependent label permutation, the first n_known classes are known
+    # CIFAR, Fashion-MNIST: seed-dependent label permutation, the first n_known classes are known
     return None, {rs: np.random.RandomState(rs).permutation(10) for rs in RANDOM_STATES}
 
 
@@ -37,12 +37,15 @@ CLUSTERING_KWARGS = {
     "cifar":   (dict(max_micro_clusters=100, micro_cluster_r_factor=2, time_window=1000,
                      init_mu=0.0273, init_sigma=0.0348, halflife=0.3),
                 dict(epsilon=0.7, mu=3.0, beta=0.5)),
+    "fashion_mnist": (dict(max_micro_clusters=100, micro_cluster_r_factor=2, time_window=1000,
+                           init_mu=0.0281, init_sigma=0.0341, halflife=0.3),
+                      dict(epsilon=0.7, mu=3.0, beta=0.5)),
 }
 
 
 def build_methods(dataset, offline_size):
     """(name, kind, builder(random_state, n_true_classes)); kind: "stream" | "batch"."""
-    clustream_kw, denstream_kw = CLUSTERING_KWARGS["cifar" if dataset == "cifar" else "tabular"]
+    clustream_kw, denstream_kw = CLUSTERING_KWARGS.get(dataset, CLUSTERING_KWARGS["tabular"])
     return (
         ("ORCCA", "stream", lambda rs, k: ORCCA(
             architecture=S.make_architecture(dataset), buffer_size=offline_size, random_state=rs)),

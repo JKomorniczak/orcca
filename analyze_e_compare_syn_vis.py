@@ -1,3 +1,4 @@
+import os
 import re
 import numpy as np
 import matplotlib.pyplot as plt
@@ -8,11 +9,14 @@ plt.rcParams['font.family'] = 'monospace'
 datasets = [('tabular', 'tabular'),
             ('tabular_overlap', 'tabular (forced overlap)'),
             ('cifar', 'cifar'),
-            ('cifar_overlap', 'cifar (forced overlap)')]
+            ('cifar_overlap', 'cifar (forced overlap)'),
+            ('fashion_mnist', 'fashion-mnist'),
+            ('fashion_mnist_overlap', 'fashion-mnist (forced overlap)')]
+datasets = [d for d in datasets if os.path.exists('results/e_compare_syn_%s.npz' % d[0])]
 # ['known_balanced_accuracy', 'known_vs_novel_balanced_accuracy', 'novel_ari',
 #  'names', 'splits', 'n_drift_values', 'random_states', 'class_sep', 'class_orders']
 
-fig, ax = plt.subplots(2,4,figsize=(15,8), sharex=1, sharey=1)
+fig, ax = plt.subplots(2,len(datasets),figsize=(3.75*len(datasets),8), sharex=1, sharey=1)
 
 methods_mask = np.array([1,0,1,1,1,1,1,1,1]).astype(bool)
 for ds_id, (ds, title) in enumerate(datasets):

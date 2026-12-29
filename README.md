@@ -13,7 +13,7 @@ Data stream processing has become a landmark in modern machine learning applicat
 | `methods/evaluation.py` | three evaluation criteria |
 | `methods/compare.py` | stream grid, method settings |
 | `methods/cost.py` | time and state-size measurement |
-| `methods/embeddings.py`, `methods/real_data.py` | tools for generating CIFAR-10 ResNet-18 embeddings, loading Covertype, KDD '99, PAMAP2 |
+| `methods/embeddings.py`, `methods/real_data.py` | tools for generating CIFAR-10 and Fashion-MNIST ResNet-18 embeddings, loading Covertype, KDD '99, PAMAP2 |
 | `methods/minas.py`, `ecsminerwf.py`, `echo.py`, `stream_clustering.py`, `baselines.py` | reference methods, based on `streamndr` and `river` libraries |
 | `e_*.py` | experiments |
 | `analyze_*.py` | analysis of the results |
