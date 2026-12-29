@@ -37,12 +37,12 @@ markers=['x',
          '^', 'o',
          '^', 'o',]
 
-fig, ax = plt.subplots(1, 1, figsize=(8, 5))
+fig, ax = plt.subplots(1, 1, figsize=(5, 3.2))
 
 # one point per method and stream
 for m_id in range(len(methods_names)):
     ax.scatter(time_growth[m_id].ravel(), memory_growth[m_id].ravel(), color=cols[m_id],
-               marker=markers[m_id], s=30, label=methods_names[m_id])
+               marker=markers[m_id], s=18, label=methods_names[m_id])
 
 ax.axhline(0, color='k', lw=0.8, ls=':')
 ax.axvline(0, color='k', lw=0.8, ls=':')
@@ -58,8 +58,8 @@ groups = [[0], [1, 2, 3], [4, 5], [6, 7]]
 n_rows = max(len(g) for g in groups)
 handles = [h for g in groups for h in [handles[i] for i in g] + [blank] * (n_rows - len(g))]
 labels = [l for g in groups for l in [labels[i] for i in g] + [''] * (n_rows - len(g))]
-fig.legend(handles, labels, loc='lower center', ncols=len(groups), frameon=False)
-plt.tight_layout(rect=(0, 0.13, 1, 1))
+fig.legend(handles, labels, loc='lower center', ncols=len(groups), frameon=False, columnspacing=1.0)
+plt.tight_layout(rect=(0, 0.23, 1, 1))
 plt.savefig('foo.png')
 plt.savefig('figs/time_memo.png')
 plt.savefig('figs/time_memo.pdf')
