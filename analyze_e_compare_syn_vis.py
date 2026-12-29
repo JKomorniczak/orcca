@@ -30,7 +30,7 @@ for ds_id, (title, (methods_names, streams, values)) in enumerate(results):
 
     for m_id in range(8):
         for mask, face, label in ((~fo, cols[m_id], methods_names[m_id]), (fo, 'none', None)):
-            style = dict(facecolors=face, edgecolors=cols[m_id], s=25, linewidths=0.8, marker=markers[m_id])
+            style = dict(facecolors=face, edgecolors=cols[m_id], s=11, linewidths=0.6, marker=markers[m_id])
             # c1 x c2
             ax[0, ds_id].scatter(c1[m_id, mask], c2[m_id, mask], label=label, **style)
             # c2 x c3
@@ -47,10 +47,12 @@ for aa in ax.ravel():
     aa.grid(ls=':')
     aa.spines['top'].set_visible(False)
     aa.spines['right'].set_visible(False)
+ax[0, 0].set_xlim(0.0, 1.0) # shared axes
+ax[0, 0].set_ylim(0.0, 1.0)
 
 handles, labels = ax[0, 0].get_legend_handles_labels()
 for face, label in (('k', 'D0, VD'), ('none', 'FO')):
-    handles.append(ax[0, 0].scatter([], [], facecolors=face, edgecolors='k', s=25, linewidths=0.8, marker='o'))
+    handles.append(ax[0, 0].scatter([], [], facecolors=face, edgecolors='k', s=11, linewidths=0.6, marker='o'))
     labels.append(label)
 blank = plt.Line2D([], [], linestyle='')
 groups = [[0], [1, 2, 3], [4, 5], [6, 7], [8, 9]]
